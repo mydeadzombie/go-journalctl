@@ -1,0 +1,17 @@
+module gojournalctl
+
+go 1.25.1
+
+require (
+	github.com/coder/websocket v1.8.14
+	github.com/coreos/go-systemd/v22 v22.6.0
+	google.golang.org/grpc v1.75.1
+	google.golang.org/protobuf v1.36.9
+)
+
+require (
+	golang.org/x/net v0.44.0 // indirect
+	golang.org/x/sys v0.36.0 // indirect
+	golang.org/x/text v0.29.0 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20250929231259-57b25ae835d4 // indirect
+)

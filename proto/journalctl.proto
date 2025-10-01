@@ -1,0 +1,305 @@
+syntax = "proto3";
+
+package journalctl;
+option go_package = "gojournalctl/proto";
+
+import "google/protobuf/timestamp.proto";
+
+// JournalctlService provides all journalctl functionality via gRPC
+service JournalctlService {
+    // Show journal entries with streaming output
+    rpc Show(ShowRequest) returns (stream JournalEntry);
+    
+    // List available boots
+    rpc ListBoots(ListBootsRequest) returns (stream BootEntry);
+    
+    // List field names
+    rpc ListFieldNames(ListFieldNamesRequest) returns (ListFieldNamesResponse);
+    
+    // List field values
+    rpc ListFields(ListFieldsRequest) returns (stream FieldValue);
+    
+    // List invocations
+    rpc ListInvocations(ListInvocationsRequest) returns (stream InvocationEntry);
+    
+    // List namespaces
+    rpc ListNamespaces(ListNamespacesRequest) returns (ListNamespacesResponse);
+    
+    // Show disk usage
+    rpc DiskUsage(DiskUsageRequest) returns (DiskUsageResponse);
+    
+    // Verify journal integrity
+    rpc Verify(VerifyRequest) returns (stream VerifyResult);
+    
+    // Print journal header
+    rpc PrintHeader(PrintHeaderRequest) returns (stream HeaderInfo);
+    
+    // Catalog operations
+    rpc ListCatalog(ListCatalogRequest) returns (stream CatalogEntry);
+    rpc DumpCatalog(DumpCatalogRequest) returns (stream CatalogEntry);
+    rpc UpdateCatalog(UpdateCatalogRequest) returns (UpdateCatalogResponse);
+    
+    // Journal management operations
+    rpc Flush(FlushRequest) returns (FlushResponse);
+    rpc Sync(SyncRequest) returns (SyncResponse);
+    rpc Rotate(RotateRequest) returns (RotateResponse);
+    rpc Vacuum(VacuumRequest) returns (VacuumResponse);
+    rpc RelinquishVar(RelinquishVarRequest) returns (RelinquishVarResponse);
+}
+
+// Common request structure that mirrors journalctl arguments
+message JournalctlArgs {
+    // Source options
+    bool system = 1;
+    bool user = 2;
+    string machine = 3;
+    bool merge = 4;
+    string directory = 5;
+    repeated string file = 6;
+    string root = 7;
+    string image = 8;
+    string image_policy = 9;
+    string namespace = 10;
+    
+    // Filtering options
+    google.protobuf.Timestamp since = 11;
+    google.protobuf.Timestamp until = 12;
+    string cursor = 13;
+    string after_cursor = 14;
+    string cursor_file = 15;
+    string boot = 16;
+    repeated string unit = 17;
+    repeated string user_unit = 18;
+    string invocation = 19;
+    bool latest_invocation = 20;
+    repeated string identifier = 21;
+    repeated string exclude_identifier = 22;
+    string priority = 23;
+    repeated string facility = 24;
+    string grep = 25;
+    bool case_sensitive = 26;
+    bool dmesg = 27;
+    
+    // Output control options
+    string output = 28;
+    repeated string output_fields = 29;
+    int32 lines = 30;
+    bool lines_oldest = 31;
+    bool reverse = 32;
+    bool show_cursor = 33;
+    bool utc = 34;
+    bool catalog = 35;
+    bool no_hostname = 36;
+    bool no_full = 37;
+    bool all = 38;
+    bool follow = 39;
+    bool no_tail = 40;
+    bool truncate_newline = 41;
+    bool quiet = 42;
+    bool synchronize_on_exit = 43;
+    
+    // Pager control
+    bool no_pager = 44;
+    bool pager_end = 45;
+    
+    // FSS options
+    string verify_key = 46;
+    string interval = 47;
+    bool force = 48;
+    
+    // Additional arguments (matches)
+    repeated string matches = 49;
+}
+
+// Journal entry structure
+message JournalEntry {
+    google.protobuf.Timestamp timestamp = 1;
+    string hostname = 2;
+    string syslog_identifier = 3;
+    int32 priority = 4;
+    string message = 5;
+    string unit = 6;
+    string pid = 7;
+    string uid = 8;
+    string gid = 9;
+    string comm = 10;
+    string exe = 11;
+    string cmdline = 12;
+    string systemd_unit = 13;
+    string systemd_user_unit = 14;
+    string boot_id = 15;
+    string machine_id = 16;
+    string cursor = 17;
+    map<string, string> fields = 18;
+    string formatted_message = 19;
+}
+
+// Show request
+message ShowRequest {
+    JournalctlArgs args = 1;
+}
+
+// Boot entry
+message BootEntry {
+    string boot_id = 1;
+    google.protobuf.Timestamp first_entry = 2;
+    google.protobuf.Timestamp last_entry = 3;
+    int32 boot_offset = 4;
+}
+
+message ListBootsRequest {
+    JournalctlArgs args = 1;
+}
+
+// Field operations
+message ListFieldNamesRequest {
+    JournalctlArgs args = 1;
+}
+
+message ListFieldNamesResponse {
+    repeated string field_names = 1;
+}
+
+message ListFieldsRequest {
+    JournalctlArgs args = 1;
+    string field_name = 2;
+}
+
+message FieldValue {
+    string value = 1;
+    int64 count = 2;
+}
+
+// Invocations
+message ListInvocationsRequest {
+    JournalctlArgs args = 1;
+    string unit = 2;
+}
+
+message InvocationEntry {
+    string invocation_id = 1;
+    string unit = 2;
+    google.protobuf.Timestamp start_time = 3;
+    google.protobuf.Timestamp end_time = 4;
+    int32 exit_code = 5;
+}
+
+// Namespaces
+message ListNamespacesRequest {
+    JournalctlArgs args = 1;
+}
+
+message ListNamespacesResponse {
+    repeated string namespaces = 1;
+}
+
+// Disk usage
+message DiskUsageRequest {
+    JournalctlArgs args = 1;
+}
+
+message DiskUsageResponse {
+    uint64 total_size = 1;
+    uint64 archived_size = 2;
+    uint64 active_size = 3;
+    map<string, uint64> file_sizes = 4;
+}
+
+// Verify
+message VerifyRequest {
+    JournalctlArgs args = 1;
+}
+
+message VerifyResult {
+    string file = 1;
+    bool verified = 2;
+    string error = 3;
+    uint64 entries_verified = 4;
+}
+
+// Header
+message PrintHeaderRequest {
+    JournalctlArgs args = 1;
+}
+
+message HeaderInfo {
+    string file = 1;
+    string header_info = 2;
+}
+
+// Catalog
+message ListCatalogRequest {
+    JournalctlArgs args = 1;
+}
+
+message DumpCatalogRequest {
+    JournalctlArgs args = 1;
+}
+
+message CatalogEntry {
+    string message_id = 1;
+    string subject = 2;
+    string documentation = 3;
+    string message = 4;
+}
+
+message UpdateCatalogRequest {
+    JournalctlArgs args = 1;
+}
+
+message UpdateCatalogResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Management operations
+message FlushRequest {
+    JournalctlArgs args = 1;
+}
+
+message FlushResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message SyncRequest {
+    JournalctlArgs args = 1;
+}
+
+message SyncResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message RotateRequest {
+    JournalctlArgs args = 1;
+}
+
+message RotateResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message VacuumRequest {
+    JournalctlArgs args = 1;
+    uint64 size_bytes = 2;
+    uint64 n_files = 3;
+    uint64 time_usec = 4;
+}
+
+message VacuumResponse {
+    bool success = 1;
+    string message = 2;
+    uint64 freed_bytes = 3;
+    uint64 deleted_files = 4;
+}
+
+message RelinquishVarRequest {
+    JournalctlArgs args = 1;
+    bool smart = 2;
+}
+
+message RelinquishVarResponse {
+    bool success = 1;
+    string message = 2;
+}

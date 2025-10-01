@@ -1,0 +1,4 @@
+.vscode/
+bin/
+proto/*.pb.go
+web/static/
